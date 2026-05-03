@@ -106,14 +106,20 @@ export default function Book() {
         >
           {pages.map((page, i) => {
             const flipped = i < idx;
+            const distance = Math.abs(i - idx);
+            // Only render pages near the current spread. Photos for far
+            // pages are still preloaded by the effect above, so flipping
+            // into them is instant — they just don't pay React/DOM cost
+            // until they're nearby.
+            if (distance > 2) return null;
             return (
               <div
                 key={i}
                 className="absolute inset-0"
                 style={{
                   transform: flipped
-                    ? "rotateY(-180deg)"
-                    : "rotateY(0deg)",
+                    ? "rotateY(-180deg) translateZ(0)"
+                    : "rotateY(0deg) translateZ(0)",
                   transformOrigin: "left center",
                   transition: `transform ${FLIP_MS}ms cubic-bezier(0.45, 0.05, 0.25, 1)`,
                   transformStyle: "preserve-3d",
@@ -181,16 +187,16 @@ export default function Book() {
 
 function ConfettiLayer() {
   // a few subtle floating hearts in the background
-  const items = Array.from({ length: 8 });
+  const items = Array.from({ length: 4 });
   return (
     <div
       aria-hidden
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
       {items.map((_, i) => {
-        const left = (i * 12 + 4) % 100;
-        const delay = (i * 1.7) % 9;
-        const duration = 14 + (i % 4) * 3;
+        const left = (i * 25 + 8) % 100;
+        const delay = (i * 2.4) % 10;
+        const duration = 16 + (i % 3) * 4;
         const emoji = ["💛", "🌸", "✨", "💌"][i % 4];
         return (
           <span
