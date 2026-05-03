@@ -32,14 +32,16 @@ export default function Polaroid({ photo, priority }: Props) {
           height: 18,
         }}
       />
-      <div className="relative w-full aspect-[4/5] overflow-hidden bg-amber-50">
+      <div className="relative w-full aspect-4/5 overflow-hidden bg-amber-50">
         <Image
           src={photo.src}
           alt={photo.caption ?? "memory"}
           fill
-          sizes="(max-width: 480px) 45vw, 220px"
+          sizes="240px"
+          quality={72}
           className="object-cover"
           priority={priority}
+          loading={priority ? "eager" : "lazy"}
         />
       </div>
       {photo.caption && (
