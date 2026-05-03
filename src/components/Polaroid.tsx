@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import type { Photo } from "@/data/pages";
 
 type Props = {
@@ -8,7 +7,7 @@ type Props = {
   priority?: boolean;
 };
 
-export default function Polaroid({ photo, priority }: Props) {
+export default function Polaroid({ photo }: Props) {
   const rotate = photo.rotate ?? 0;
   const tape = photo.tape ?? "yellow";
   const tapeClass =
@@ -33,15 +32,14 @@ export default function Polaroid({ photo, priority }: Props) {
         }}
       />
       <div className="relative w-full aspect-4/5 overflow-hidden bg-amber-50">
-        <Image
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
           src={photo.src}
           alt={photo.caption ?? "memory"}
-          fill
-          sizes="240px"
-          quality={72}
-          className="object-cover"
-          priority={priority}
-          loading={priority ? "eager" : "lazy"}
+          className="absolute inset-0 w-full h-full object-cover"
+          loading="eager"
+          decoding="async"
+          draggable={false}
         />
       </div>
       {photo.caption && (

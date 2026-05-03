@@ -7,6 +7,10 @@ import MusicPlayer from "./MusicPlayer";
 
 const FLIP_MS = 900;
 
+const allPhotoSrcs: string[] = pages.flatMap((p) =>
+  p.type === "photos" ? p.photos.map((ph) => ph.src) : [],
+);
+
 export default function Book() {
   const [idx, setIdx] = useState(0);
   const [animating, setAnimating] = useState(false);
@@ -28,6 +32,21 @@ export default function Book() {
     },
     [idx, total],
   );
+
+  // preload every photo on mount so flips never stall
+  useEffect(() => {
+    const imgs: HTMLImageElement[] = [];
+    for (const src of allPhotoSrcs) {
+      const img = new window.Image();
+      img.decoding = "async";
+      img.src = src;
+      imgs.push(img);
+    }
+    return () => {
+      // free references; cached entries stay in browser http cache
+      imgs.length = 0;
+    };
+  }, []);
 
   // keyboard
   useEffect(() => {
@@ -87,8 +106,6 @@ export default function Book() {
         >
           {pages.map((page, i) => {
             const flipped = i < idx;
-            const distance = Math.abs(i - idx);
-            const inWindow = distance <= 2;
             return (
               <div
                 key={i}
@@ -108,16 +125,12 @@ export default function Book() {
                   borderRadius: 8,
                 }}
               >
-                {inWindow ? (
-                  <PageView
-                    page={page}
-                    pageIndex={i}
-                    total={total}
-                    isActive={i === idx}
-                  />
-                ) : (
-                  <div className="paper w-full h-full" />
-                )}
+                <PageView
+                  page={page}
+                  pageIndex={i}
+                  total={total}
+                  isActive={i === idx}
+                />
               </div>
             );
           })}
@@ -129,7 +142,7 @@ export default function Book() {
           aria-label="Previous page"
           onClick={() => flip(-1)}
           disabled={idx === 0 || animating}
-          className="absolute left-0 top-0 h-full w-1/3 z-[55] cursor-pointer disabled:cursor-default"
+          className="absolute left-0 top-0 h-full w-1/3 z-55 cursor-pointer disabled:cursor-default"
           style={{ background: "transparent" }}
         />
         <button
@@ -137,14 +150,14 @@ export default function Book() {
           aria-label="Next page"
           onClick={() => flip(1)}
           disabled={idx === total - 1 || animating}
-          className="absolute right-0 top-0 h-full w-1/3 z-[55] cursor-pointer disabled:cursor-default"
+          className="absolute right-0 top-0 h-full w-1/3 z-55 cursor-pointer disabled:cursor-default"
           style={{ background: "transparent" }}
         />
       </div>
 
       {/* dotted indicator */}
       <div
-        className="fixed bottom-3 left-1/2 -translate-x-1/2 z-[60] flex gap-1"
+        className="fixed bottom-3 left-1/2 -translate-x-1/2 z-60 flex gap-1"
         aria-hidden
       >
         {Array.from({ length: Math.min(total, 30) }).map((_, i) => {

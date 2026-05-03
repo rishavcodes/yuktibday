@@ -50,7 +50,7 @@ export default function MusicPlayer() {
         type="button"
         onClick={toggle}
         aria-label={playing ? "Pause music" : "Play music"}
-        className="fixed top-4 right-4 z-[60] flex items-center gap-2 rounded-full bg-white/80 px-3 py-2 shadow-lg backdrop-blur-sm border border-amber-200/60 active:scale-95 transition"
+        className="fixed top-4 right-4 z-60 flex items-center gap-2 rounded-full bg-white/80 px-3 py-2 shadow-lg backdrop-blur-sm border border-amber-200/60 active:scale-95 transition"
         style={{ fontFamily: "var(--font-patrick), sans-serif" }}
       >
         <span aria-hidden className="text-lg leading-none">
